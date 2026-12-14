@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Customer Intelligence &amp; Sales Prediction Dashboard</title>
+<meta name="description" content="Sales forecasting, RFM customer segmentation and churn-risk detection in one dashboard. Upload your own orders CSV or use demo data. Runs fully in the browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="side">
+    <div class="brand">Customer Intelligence</div>
+    <nav class="nav" role="tablist" aria-label="Sections">
+      <button role="tab" aria-selected="true" data-tab="overview">Overview</button>
+      <button role="tab" aria-selected="false" data-tab="forecast">Sales forecast</button>
+      <button role="tab" aria-selected="false" data-tab="customers">Customers</button>
+    </nav>
+    <div class="data">
+      <h2>Data</h2>
+      <p id="datainfo" class="muted"></p>
+      <label class="btn">Upload orders CSV<input id="file" type="file" accept=".csv,text/csv" hidden></label>
+      <button id="demo" class="btn ghost" type="button">Use demo data</button>
+      <p id="msg" class="muted" role="status"></p>
+      <p class="small">CSV columns: <code>order_date</code> (YYYY-MM-DD), <code>customer_id</code>, <code>amount</code>, optional <code>region</code> and <code>category</code>.</p>
+    </div>
+  </aside>
+
+  <main class="main">
+    <section id="tab-overview" class="tab">
+      <h1>Overview</h1>
+      <div id="kpis" class="kpis"></div>
+      <div class="card"><h2>Monthly revenue</h2><div id="trend" class="chart"></div></div>
+      <div class="two">
+        <div class="card"><h2>Revenue by category</h2><div id="bycat"></div></div>
+        <div class="card"><h2>Revenue by region</h2><div id="byreg"></div></div>
+      </div>
+    </section>
+
+    <section id="tab-forecast" class="tab" hidden>
+      <h1>Sales forecast</h1>
+      <div class="controls">
+        <label>Months ahead <select id="horizon"><option>3</option><option selected>6</option><option>12</option></select></label>
+        <label>What-if growth <input id="uplift" type="range" min="-20" max="30" step="5" value="0"> <output id="upliftval">0%</output></label>
+        <button id="export" class="btn" type="button">Export forecast CSV</button>
+      </div>
+      <div id="fkpis" class="kpis"></div>
+      <div class="card"><h2>Actual and forecast revenue</h2><div id="fchart" class="chart"></div>
+        <div class="legend"><span class="k a"></span>Actual <span class="k f"></span>Forecast <span class="k b"></span>80% range</div></div>
+      <div class="card"><h2>Forecast table</h2><div class="scroll"><table id="ftable"></table></div></div>
+      <p class="small" id="method"></p>
+    </section>
+
+    <section id="tab-customers" class="tab" hidden>
+      <h1>Customers</h1>
+      <div class="card"><h2>Segments (RFM)</h2><div class="scroll"><table id="segtable"></table></div>
+        <p class="small">Customers are scored 1 to 5 on recency (days since last order) and frequency (number of orders). Segment rules combine the two scores.</p></div>
+      <div class="card"><h2>High-value customers at risk of churning</h2><div class="scroll"><table id="risktable"></table></div>
+        <p class="small">Risk compares days since the last order with the customer's own usual gap between orders. Higher means more overdue.</p></div>
+    </section>
+  </main>
+</div>
+<script src="js/data.js"></script>
+<script src="js/analytics.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
