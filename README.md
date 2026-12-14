@@ -1,52 +1,82 @@
 # Customer Intelligence & Sales Prediction Dashboard
 
-A dashboard website that turns order data into three things: a sales forecast, customer segments, and a list of valuable customers who may be about to leave. It comes with demo data, and you can upload your own orders CSV.
+A browser-based dashboard that turns order data into sales forecasts, customer segments, and a list of valuable customers who may be at risk of churning. It includes synthetic demo data and lets you upload your own orders CSV.
 
-It runs entirely in the browser with plain HTML, CSS and JavaScript. Charts are hand-built SVG, so there are no libraries, no backend and no build step. Your uploaded data never leaves your device. The demo data is synthetic.
+The project runs entirely in the browser using HTML, CSS and JavaScript. Charts are built with SVG; there is no backend, external analytics library, or build step. Uploaded data stays on your device. Demo data is synthetic.
 
 ## Features
-- **Overview:** revenue, orders, customers, average order value, month-on-month growth, revenue trend, and revenue by category and region
-- **Sales forecast:** linear trend × seasonal index per calendar month, 3, 6 or 12 months ahead, with an 80% range
-- **Backtest:** the last 3 months are held out and predicted to report the forecast error (MAPE)
-- **What-if slider:** scale the forecast from -20% to +30% to test scenarios
-- **Export:** download the forecast as CSV
-- **Customer segmentation (RFM):** Champions, Loyal, Potential, New or promising, At risk and Lost
-- **Churn risk:** ranks high-value customers whose gap since their last order is longer than their own usual rhythm
-- **CSV upload:** analyse your own orders in the browser
+
+- **Overview:** revenue, orders, customers, average order value, month-on-month growth, revenue trend, and revenue by category and region.
+- **Sales forecast:** linear trend with calendar-month seasonality, for 3, 6 or 12 months ahead, with an 80% range.
+- **Backtest:** holds out the latest 3 months and reports forecast error (MAPE) when enough history is available.
+- **What-if slider:** adjust the forecast from -20% to +30%.
+- **Export:** download the forecast as CSV.
+- **Customer segmentation (RFM):** Champions, Loyal, Potential, New or promising, At risk and Lost.
+- **Churn risk:** highlights high-value customers whose time since last order is long compared with their usual ordering gap.
+- **CSV upload:** analyse your own orders locally in the browser.
 
 ## Project structure
-```
-customer-sales-dashboard/
+
+```text
+Customer-Intelligence-Sales-Prediction-Dashboard/
 ├── index.html
-├── css/style.css
-├── js/
-│   ├── data.js        # seeded demo data generator
-│   ├── analytics.js   # forecasting, RFM, churn risk
-│   └── app.js         # charts, tables, UI, CSV upload/export
-├── sample-data/orders_sample.csv   # try the upload with this file
+├── style.css
+├── data.js
+├── analytics.js
+├── app.js
+├── orders_sample.csv
+├── README.md
 ├── LICENSE
-└── README.md
+└── download
 ```
+
+All HTML, CSS and JavaScript files are in the repository root. Keep them together unless you also update the file paths in `index.html`.
 
 ## Run locally
-Open `index.html` in a browser, or run `python -m http.server 8000` in the folder and visit http://localhost:8000.
+
+1. Download the repository using **Code → Download ZIP**.
+2. Extract the ZIP file.
+3. Open `index.html` in Chrome or another modern browser.
+
+Alternatively, open a terminal in the project folder and run:
+
+```bash
+python -m http.server 8000
+```
+
+Then visit `http://localhost:8000`.
 
 ## Deploy on GitHub Pages
-1. Push the folder to a GitHub repository (keep `index.html` at the root).
-2. Go to **Settings → Pages**.
-3. Choose **Deploy from a branch**, select `main` and `/ (root)`, and save.
-4. The site goes live at `https://<your-username>.github.io/<repo-name>/`.
 
-## Your own data
-Upload a CSV with a header row and these columns: `order_date` (YYYY-MM-DD), `customer_id`, `amount`, and optionally `region` and `category`. Values with commas inside quotes are not supported. At least 24 months of data is needed for seasonality, and 27 for the backtest.
+1. Open the repository's **Settings → Pages**.
+2. Under **Build and deployment**, choose **Deploy from a branch**.
+3. Select branch `main` and folder `/(root)`, then save.
+4. GitHub Pages will provide the public website URL after deployment completes.
+
+## Use your own data
+
+Upload a CSV with a header row and these columns:
+
+- `order_date` — date in YYYY-MM-DD format
+- `customer_id` — customer identifier
+- `amount` — numeric order amount
+- `region` — optional
+- `category` — optional
+
+At least 30 valid rows are required. The CSV parser expects simple comma-separated values; quoted fields containing commas are not supported. At least 24 months of history are needed for seasonal forecasting, and 27 months for the 3-month backtest.
+
+A sample file named `orders_sample.csv` is included in the repository.
 
 ## How the methods work
-- **Forecast:** fit a straight line to monthly revenue, then multiply by each calendar month's average ratio to that line. The range is ±1.28 standard deviations of the historical ratio error.
-- **RFM:** customers are scored 1 to 5 on recency and frequency using percentile cut points, and segment rules combine the scores.
-- **Churn risk:** `recency / (recency + 1.5 × usual gap between orders)`, from 0 to 1.
 
-## Limitations and roadmap
-The forecast is a statistical baseline with no external factors such as promotions or holidays, and the risk score is a heuristic, not a trained model. Next steps: a trained churn model, Holt-Winters or Prophet forecasting through a backend, product-level forecasts, and cohort retention charts.
+- **Forecast:** fit a straight line to monthly revenue, then multiply it by each calendar month's average seasonal ratio. The displayed range is approximately ±1.28 standard deviations of historical ratio error.
+- **RFM:** customers are scored from 1 to 5 on recency and frequency using percentile cut points; segment rules combine these scores.
+- **Churn risk:** a heuristic score compares recency with the customer's average gap between orders. It is not a trained machine-learning model.
+
+## Limitations and future improvements
+
+The forecast does not account for promotions, holidays, or external market conditions. The churn score is a transparent heuristic, not a trained predictive model. Possible next steps include a trained churn classifier, product-level forecasts, cohort retention analysis, and automated tests.
 
 ## License
+
 MIT
